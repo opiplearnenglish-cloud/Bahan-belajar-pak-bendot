@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Hidrolika Saluran</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        h2 { text-align: center; color: #2c3e50; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #34495e; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #219150; }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-left: 5px solid #27ae60;
+            border-radius: 4px;
+        }
+        .result-item { margin: 5px 0; font-size: 14px; }
+        .highlight { font-weight: bold; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Kalkulator Debit</h2>
+    
+    <div class="input-group">
+        <label>Lebar Saluran (b) - meter</label>
+        <input type="number" id="width" step="0.01" placeholder="Contoh: 2.0">
+    </div>
+
+    <div class="input-group">
+        <label>Kedalaman Air (y) - meter</label>
+        <input type="number" id="depth" step="0.01" placeholder="Contoh: 0.5">
+    </div>
+
+    <div class="input-group">
+        <label>Kemiringan Saluran (S)</label>
+        <input type="number" id="slope" step="0.0001" placeholder="Contoh: 0.001">
+    </div>
+
+    <div class="input-group">
+        <label>Material (n Manning)</label>
+        <select id="manning">
+            <option value="0.013">Beton Halus (0.013)</option>
+            <option value="0.017">Pasangan Batu (0.017)</option>
+            <option value="0.025">Tanah Bersih (0.025)</option>
+            <option value="0.035">Saluran Rumput (0.035)</option>
+        </select>
+    </div>
+
+    <button onclick="calculate()">Hitung Sekarang</button>
+
+    <div id="results" class="result-box" style="display: none;">
+        <div class="result-item">Luas Penampang (A): <span id="resA" class="highlight">0</span> m²</div>
+        <div class="result-item">Jari-jari Hidrolik (R): <span id="resR" class="highlight">0</span> m</div>
+        <div class="result-item">Kecepatan (V): <span id="resV" class="highlight">0</span> m/s</div>
+        <hr>
+        <div class="result-item" style="font-size: 18px;">Debit (Q): <span id="resQ" style="color: #c0392b; font-weight: bold;">0</span> m³/s</div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const b = parseFloat(document.getElementById('width').value);
+        const y = parseFloat(document.getElementById('depth').value);
+        const S = parseFloat(document.getElementById('slope').value);
+        const n = parseFloat(document.getElementById('manning').value);
+
+        if (isNaN(b) || isNaN(y) || isNaN(S)) {
+            alert("Harap masukkan semua angka dengan benar.");
+            return;
+        }
+
+        // Perhitungan
+        const A = b * y;
+        const P = b + (2 * y);
+        const R = A / P;
+        const V = (1 / n) * Math.pow(R, (2/3)) * Math.pow(S, 0.5);
+        const Q = A * V;
+
+        // Tampilkan Hasil
+        document.getElementById('resA').innerText = A.toFixed(3);
+        document.getElementById('resR').innerText = R.toFixed(3);
+        document.getElementById('resV').innerText = V.toFixed(3);
+        document.getElementById('resQ').innerText = Q.toFixed(3);
+        
+        document.getElementById('results').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
